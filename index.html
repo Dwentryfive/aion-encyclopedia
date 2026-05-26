@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Энциклопедия AION – Реестр планетарной сети</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0c12;
+            color: #e3e6f0;
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, sans-serif;
+            line-height: 1.5;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #2a2e3a;
+            padding-bottom: 1rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #c0e0ff, #7a9eff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .filters {
+            background: #12161f;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            border: 1px solid #2a2e3a;
+        }
+        .filter-group {
+            flex: 1;
+            min-width: 140px;
+        }
+        .filter-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+            color: #9aa0b0;
+        }
+        .filter-group select, .filter-group input {
+            width: 100%;
+            background: #1e2430;
+            border: 1px solid #2e3440;
+            color: #e3e6f0;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .search-button, .reset-button {
+            background: #2a6eff;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+		.export-button {
+    background: #2a2e3a;
+    border: none;
+    color: white;
+    padding: 0.5rem 1.2rem;
+    border-radius: 2rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+        .reset-button {
+            background: #2a2e3a;
+        }
+        .stats {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #a0a5b8;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: #12161f;
+            border-radius: 1rem;
+            border: 1px solid #252b36;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .card.risk-r0 { border-left: 4px solid #2ecc71; }
+        .card.risk-r1 { border-left: 4px solid #3498db; }
+        .card.risk-r2 { border-left: 4px solid #f1c40f; }
+        .card.risk-r3 { border-left: 4px solid #e67e22; }
+        .card.risk-r4 { border-left: 4px solid #e74c3c; }
+        .card.risk-r5 { border-left: 4px solid #8e44ad; }
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            border-color: #3e4a5f;
+        }
+        .card-header {
+            background: #1a1f2a;
+            padding: 1rem;
+            border-bottom: 1px solid #252b36;
+        }
+        .card-id {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #7a9eff;
+        }
+        .card-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 0.3rem;
+        }
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .tag {
+            background: #1e2430;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-family: monospace;
+        }
+        .risk {
+            background: #3a1f1f;
+            color: #ff9e8f;
+        }
+        .card-body {
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+        .detail-link {
+            text-align: right;
+            margin-top: 0.5rem;
+            color: #7a9eff;
+            font-size: 0.8rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #0e121b;
+            border-radius: 1.5rem;
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            border: 1px solid #3a4255;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .modal-close:hover {
+            color: white;
+        }
+        .modal h2 {
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #2a2e3a;
+            padding-bottom: 0.5rem;
+        }
+        .modal-section {
+            margin-bottom: 1.2rem;
+        }
+        .modal-section h3 {
+            font-size: 1rem;
+            color: #9aa5c0;
+            margin-bottom: 0.3rem;
+        }
+        .pre {
+            font-family: monospace;
+            white-space: pre-wrap;
+            background: #090c12;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: #5a6070;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .filters { flex-direction: column; }
+        }
+        .loader {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: #7a9eff;
+        }
+        .view-switch {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .view-btn {
+            background: #1e2430;
+            border: 1px solid #2e3440;
+            color: #e3e6f0;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .view-btn.active {
+            background: #2a6eff;
+            border-color: #2a6eff;
+        }
+        .timeline-container {
+            padding: 1rem 0;
+        }
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .timeline-year {
+            background: #12161f;
+            border-radius: 1rem;
+            padding: 1rem;
+            border-left: 4px solid #2a6eff;
+        }
+        .timeline-year h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #7a9eff;
+        }
+        .timeline-events {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .timeline-event {
+            background: #1a1f2a;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #252b36;
+        }
+        .timeline-event:hover {
+            background: #252b36;
+            border-color: #3e4a5f;
+        }
+        .timeline-event-title {
+            font-weight: bold;
+            color: #e3e6f0;
+        }
+        .timeline-event-desc {
+            font-size: 0.85rem;
+            color: #9aa0b0;
+            margin-top: 0.3rem;
+        }
+		.graph-container {
+    width: 100%;
+    height: 70vh;
+    border: 1px solid #2a2e3a;
+    border-radius: 1rem;
+    background: #0a0c12;
+    margin-bottom: 2rem;
+}
+.stats-container {
+    padding: 1rem;
+    background: #12161f;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+}
+.stats-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: space-around;
+}
+.chart-box {
+    flex: 1;
+    min-width: 250px;
+    background: #1a1f2a;
+    padding: 1rem;
+    border-radius: 1rem;
+    text-align: center;
+}
+.chart-box canvas {
+    max-height: 300px;
+    margin: 0 auto;
+}
+.chart-box h4 {
+    margin-bottom: 1rem;
+    color: #7a9eff;
+}
+.map-container {
+    width: 100%;
+    height: 70vh;
+    border-radius: 1rem;
+    border: 1px solid #2a2e3a;
+    background: #0a0c12;
+    margin-bottom: 2rem;
+    z-index: 1;
+}
+    </style>
+	<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🌌 AION · Адаптивная Интегральная Онтологическая Сеть</h1>
+        <p>Реестр узлов планетарной системы · постапокалиптическая энциклопедия (2086)</p>
+    </div>
+
+    <div class="filters">
+        <div class="filter-group">
+            <label>🔍 Поиск</label>
+            <input type="text" id="searchInput" placeholder="ID, имя, legacy">
+        </div>
+        <div class="filter-group">
+            <label>📂 Класс</label>
+            <select id="classFilter">
+                <option value="">Все</option>
+                <option value="E">E (Событие)</option>
+                <option value="C">C (Когнитивное)</option>
+                <option value="L">L (Живая форма)</option>
+                <option value="T">T (Техногенное)</option>
+                <option value="B">B (Биологическое)</option>
+                <option value="G">G (Геофазовое)</option>
+                <option value="H">H (Гибридное)</option>
+                <option value="U">U (Неизвестное)</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>⚙️ Функция</label>
+            <select id="functionFilter">
+                <option value="">Все</option>
+                <option value="OBS">OBS</option><option value="IMP">IMP</option><option value="EXP">EXP</option>
+                <option value="REG">REG</option><option value="DMP">DMP</option><option value="PRC">PRC</option>
+                <option value="SNS">SNS</option><option value="TRN">TRN</option><option value="DEF">DEF</option>
+                <option value="INT">INT</option><option value="MEM">MEM</option><option value="CTL">CTL</option>
+                <option value="NAV">NAV</option><option value="SUP">SUP</option><option value="ARC">ARC</option>
+                <option value="SYN">SYN</option><option value="MAP">MAP</option><option value="ECO">ECO</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>🌍 Регион</label>
+            <select id="regionFilter">
+                <option value="">Все</option>
+                <option value="GLB">GLB</option><option value="EUR">EUR</option><option value="SIB">SIB</option>
+                <option value="CAS">CAS</option><option value="IND">IND</option><option value="HIM">HIM</option>
+                <option value="CON">CON</option><option value="AMZ">AMZ</option><option value="AUS">AUS</option>
+                <option value="ANT">ANT</option><option value="ARC">ARC</option><option value="BAL">BAL</option>
+                <option value="ATL">ATL</option><option value="PAC">PAC</option><option value="IND-OC">IND-OC</option>
+                <option value="RED">RED</option><option value="MLD">MLD</option><option value="CAN">CAN</option>
+                <option value="UR">UR</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>⚡ Фаза</label>
+            <select id="phaseFilter">
+                <option value="">Все</option>
+                <option value="F0">F0</option><option value="F1">F1</option><option value="F2">F2</option>
+                <option value="F3">F3</option><option value="F4">F4</option><option value="F5">F5</option>
+            </select>
+        </div>
+        <!-- НОВЫЙ ФИЛЬТР ПО КЛАСТЕРУ -->
+        <div class="filter-group">
+            <label>🔗 Кластер</label>
+            <select id="clusterFilter">
+                <option value="">Все</option>
+                <option value="CL-010">CL-010 Исторические сетевые события</option>
+                <option value="CL-011">CL-011 Древние и колониальные знания</option>
+                <option value="CL-012">CL-012 Индостанский биосферный комплекс</option>
+                <option value="CL-013">CL-013 Техногенные рои</option>
+                <option value="CL-014">CL-014 Океанические биосенсоры</option>
+                <option value="CL-015">CL-015 Хайдарабадский технокомплекс</option>
+                <option value="CL-016">CL-016 Геофазовые волноводы и интерфейсы</option>
+                <option value="CL-017">CL-017 Человеческие популяции пустошей</option>
+                <option value="CL-018">CL-018 Амазонский биосферный узел</option>
+                <option value="CL-019">CL-019 Австралийские геокристаллы</option>
+                <option value="CL-020">CL-020 Конголезские грибные макросети</option>
+                <option value="CL-021">CL-021 Сахарская древняя сеть</option>
+                <option value="CL-022">CL-022 Глобальные модели и события</option>
+                <option value="CL-023">CL-023 Анти-сетевые технологии</option>
+                <option value="CL-024">CL-024 Природные антагонисты</option>
+                <option value="CL-025">CL-025 Изолированные регуляторные биосети</option>
+            </select>
+        </div>
+        <button class="search-button" id="applyFilters">Применить</button>
+        <button class="reset-button" id="resetFilters">Сброс</button>
+		<button class="export-button" id="exportCsvBtn">📎 Экспорт CSV</button>
+        <div class="view-switch">
+    <button id="viewCardsBtn" class="view-btn active">📋 Карточки</button>
+    <button id="viewTimelineBtn" class="view-btn">⏳ Хронология</button>
+    <button id="viewGraphBtn" class="view-btn">🕸️ Граф связей</button>
+	<button id="viewStatsBtn" class="view-btn">📊 Статистика</button>
+	<button id="viewMapBtn" class="view-btn">🗺️ Карта</button>
+</div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="cards-grid" id="cardsContainer"><div class="loader">⏳ Загрузка реестра AION...</div></div>
+    <div class="timeline-container" id="timelineContainer" style="display: none;"></div>
+    <div class="graph-container" id="graphContainer" style="display: none;"></div>
+    <footer>Источники: реестр AION, IDAS, экспедиции СКС. Данные актуальны на 2086 г.</footer>
+<div class="stats-container" id="statsContainer" style="display: none;">
+    <div class="stats-grid" id="statsGrid"></div>
+</div>
+<div id="mapContainer" class="map-container" style="display: none;"></div>
+
+<div id="detailModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" id="modalClose">&times;</span>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    let aionMaster = [];
+    let aionFiltered = [];
+
+    const cardsContainer = document.getElementById('cardsContainer');
+    const timelineContainer = document.getElementById('timelineContainer');
+    const graphContainer = document.getElementById('graphContainer');
+    const statsContainer = document.getElementById('statsContainer');
+    const viewCardsBtn = document.getElementById('viewCardsBtn');
+    const viewTimelineBtn = document.getElementById('viewTimelineBtn');
+    const viewGraphBtn = document.getElementById('viewGraphBtn');
+    const viewStatsBtn = document.getElementById('viewStatsBtn');
+	const mapContainer = document.getElementById('mapContainer');
+    const viewMapBtn = document.getElementById('viewMapBtn');
+// Координаты регионов (центры)
+const regionCoords = {
+    GLB: [20, 0],
+    EUR: [50, 10],
+    SIB: [60, 90],
+    CAS: [45, 65],
+    IND: [22, 78],
+    HIM: [30, 80],
+    CON: [0, 20],
+    AMZ: [-5, -60],
+    AUS: [-25, 135],
+    ANT: [-80, 0],
+    ARC: [80, 0],
+    BAL: [58, 18],
+    ATL: [20, -30],
+    PAC: [0, -150],
+    "IND-OC": [-10, 80],
+    RED: [22, 38],
+    MLD: [3, 73],
+    CAN: [55, -100],
+    UR: [60, 60]
+};
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function renderCards(data) {
+        const statsSpan = document.getElementById('stats');
+        statsSpan.innerText = `Найдено объектов: ${data.length}`;
+        if (data.length === 0) {
+            cardsContainer.innerHTML = '<div style="text-align:center; padding:2rem;">❌ Ничего не найдено</div>';
+            return;
+        }
+        cardsContainer.innerHTML = data.map(obj => `
+            <div class="card risk-${obj.risk_current.toLowerCase()}" data-id="${escapeHtml(obj.id)}">
+                <div class="card-header">
+                    <div class="card-id">${escapeHtml(obj.id)}</div>
+                    <div class="card-name">${escapeHtml(obj.name)}</div>
+                    <div class="card-tags">
+                        <span class="tag">${escapeHtml(obj.class)}</span>
+                        <span class="tag">${escapeHtml(obj.function)}</span>
+                        <span class="tag">${escapeHtml(obj.region)}</span>
+                        <span class="tag">${escapeHtml(obj.phase)}</span>
+                        <span class="tag risk">${escapeHtml(obj.risk_current)}</span>
+                        ${obj.cluster ? `<span class="tag">${escapeHtml(obj.cluster)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p>${escapeHtml((obj.description || '').substring(0, 120))}${(obj.description || '').length > 120 ? '…' : ''}</p>
+                    <div class="detail-link">🔍 Подробнее</div>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', () => {
+                const id = card.getAttribute('data-id');
+                const obj = aionMaster.find(o => o.id === id);
+                if (obj) showModal(obj);
+            });
+        });
+    }
+
+    function showModal(obj) {
+        const modal = document.getElementById('detailModal');
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <h2>${escapeHtml(obj.id)} — ${escapeHtml(obj.name)}</h2>
+            <div class="modal-section"><h3>📌 Классификация</h3>Класс: ${escapeHtml(obj.class)} | Функция: ${escapeHtml(obj.function)} | Регион: ${escapeHtml(obj.region)} | Фаза: ${escapeHtml(obj.phase)} | Риск: ${escapeHtml(obj.risk_current)} ${obj.risk_evolution ? `(${escapeHtml(obj.risk_evolution)})` : ''}</div>
+            ${obj.cluster ? `<div class="modal-section"><h3>🔗 Кластер</h3>${escapeHtml(obj.cluster)}</div>` : ''}
+            <div class="modal-section"><h3>📖 Описание</h3>${escapeHtml(obj.description || 'Нет данных')}</div>
+            ${obj.chronology && obj.chronology.length ? `<div class="modal-section"><h3>📅 Хронология</h3><ul>${obj.chronology.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>` : ''}
+            ${obj.hypotheses && obj.hypotheses.length ? `<div class="modal-section"><h3>🧠 Гипотезы</h3><ul>${obj.hypotheses.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul></div>` : ''}
+            ${obj.connections && obj.connections.length ? `<div class="modal-section"><h3>🔗 Связанные узлы</h3>${escapeHtml(obj.connections.join(', '))}</div>` : ''}
+            ${obj.illustration ? `<div class="modal-section"><h3>🖼️ Схема</h3><pre class="pre">${escapeHtml(obj.illustration)}</pre></div>` : ''}
+            ${obj.sources && obj.sources.length ? `<div class="modal-section"><h3>📚 Источники</h3><ul>${obj.sources.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>` : ''}
+            ${obj.legacy_names && obj.legacy_names.length ? `<div class="modal-section"><h3>🏷️ Старые идентификаторы</h3>${escapeHtml(obj.legacy_names.join(', '))}</div>` : ''}
+        `;
+        modal.style.display = 'flex';
+    }
+
+    function filterData() {
+        const search = document.getElementById('searchInput').value.trim().toLowerCase();
+        const classVal = document.getElementById('classFilter').value;
+        const functionVal = document.getElementById('functionFilter').value;
+        const regionVal = document.getElementById('regionFilter').value;
+        const phaseVal = document.getElementById('phaseFilter').value;
+        const clusterVal = document.getElementById('clusterFilter').value;
+
+        aionFiltered = aionMaster.filter(obj => {
+            if (search && !(obj.id.toLowerCase().includes(search) || obj.name.toLowerCase().includes(search) || (obj.legacy_names && obj.legacy_names.some(l => l.toLowerCase().includes(search))))) return false;
+            if (classVal && obj.class !== classVal) return false;
+            if (functionVal && obj.function !== functionVal) return false;
+            if (regionVal && obj.region !== regionVal) return false;
+            if (phaseVal && obj.phase !== phaseVal) return false;
+            if (clusterVal && obj.cluster !== clusterVal) return false;
+            return true;
+        });
+        renderCards(aionFiltered);
+    }
+
+    function buildTimeline() {
+        let events = [];
+        aionMaster.forEach(obj => {
+            if (obj.chronology && Array.isArray(obj.chronology)) {
+                obj.chronology.forEach(eventStr => {
+                    const yearMatch = eventStr.match(/^(\d{4})/);
+                    if (yearMatch) {
+                        const year = parseInt(yearMatch[1], 10);
+                        events.push({
+                            year: year,
+                            eventText: eventStr,
+                            objId: obj.id,
+                            objName: obj.name
+                        });
+                    }
+                });
+            }
+        });
+        events.sort((a, b) => a.year - b.year);
+        const grouped = {};
+        events.forEach(ev => {
+            if (!grouped[ev.year]) grouped[ev.year] = [];
+            grouped[ev.year].push(ev);
+        });
+        let html = '<div class="timeline">';
+        for (const year in grouped) {
+            html += `<div class="timeline-year"><h3>${year}</h3><div class="timeline-events">`;
+            grouped[year].forEach(ev => {
+                html += `
+                    <div class="timeline-event" data-id="${ev.objId}">
+                        <div class="timeline-event-title">${escapeHtml(ev.objName)}</div>
+                        <div class="timeline-event-desc">${escapeHtml(ev.eventText)}</div>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+        }
+        html += '</div>';
+        timelineContainer.innerHTML = html;
+        document.querySelectorAll('.timeline-event').forEach(eventDiv => {
+            eventDiv.addEventListener('click', () => {
+                const id = eventDiv.getAttribute('data-id');
+                const obj = aionMaster.find(o => o.id === id);
+                if (obj) showModal(obj);
+            });
+        });
+    }
+
+    function buildGraph() {
+        if (!aionMaster.length) return;
+        const nodes = aionMaster.map(obj => ({
+            id: obj.id,
+            label: obj.name,
+            title: `${obj.id}\n${obj.description ? obj.description.substring(0, 100) : ''}`,
+            group: obj.class,
+            font: { color: '#e3e6f0' }
+        }));
+        const edges = [];
+        aionMaster.forEach(obj => {
+            if (obj.connections && Array.isArray(obj.connections)) {
+                obj.connections.forEach(targetId => {
+                    if (aionMaster.some(o => o.id === targetId)) {
+                        edges.push({ from: obj.id, to: targetId, arrows: 'to', color: { color: '#7a9eff' } });
+                    }
+                });
+            }
+        });
+        const options = {
+            nodes: { shape: 'dot', size: 20, font: { size: 12, color: '#e3e6f0' }, borderWidth: 2, shadow: true },
+            edges: { smooth: { type: 'curvedCW', roundness: 0.2 }, width: 2 },
+            physics: { stabilization: true, solver: 'forceAtlas2Based', timestep: 0.5 },
+            interaction: { hover: true, tooltipDelay: 200, navigationButtons: true },
+            groups: {
+                E: { color: { background: '#e74c3c', border: '#c0392b' } },
+                C: { color: { background: '#3498db', border: '#2980b9' } },
+                L: { color: { background: '#2ecc71', border: '#27ae60' } },
+                T: { color: { background: '#9b59b6', border: '#8e44ad' } },
+                B: { color: { background: '#f1c40f', border: '#f39c12' } },
+                G: { color: { background: '#1abc9c', border: '#16a085' } },
+                H: { color: { background: '#e67e22', border: '#d35400' } },
+                U: { color: { background: '#95a5a6', border: '#7f8c8d' } }
+            }
+        };
+        graphContainer.innerHTML = '';
+        const network = new vis.Network(graphContainer, { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) }, options);
+        network.on('click', function(params) {
+            if (params.nodes.length) {
+                const obj = aionMaster.find(o => o.id === params.nodes[0]);
+                if (obj) showModal(obj);
+            }
+        });
+    }
+
+    function buildStats() {
+        const container = document.getElementById('statsGrid');
+        container.innerHTML = '';
+        const classCount = { E:0, C:0, L:0, T:0, B:0, G:0, H:0, U:0 };
+        aionMaster.forEach(obj => { if (classCount[obj.class] !== undefined) classCount[obj.class]++; });
+        const phaseCount = { F0:0, F1:0, F2:0, F3:0, F4:0, F5:0 };
+        aionMaster.forEach(obj => { if (phaseCount[obj.phase] !== undefined) phaseCount[obj.phase]++; });
+        const riskCount = { R0:0, R1:0, R2:0, R3:0, R4:0, R5:0 };
+        aionMaster.forEach(obj => { if (riskCount[obj.risk_current] !== undefined) riskCount[obj.risk_current]++; });
+        const clusterCount = {};
+        aionMaster.forEach(obj => { if (obj.cluster) clusterCount[obj.cluster] = (clusterCount[obj.cluster] || 0) + 1; });
+        const sortedClusters = Object.entries(clusterCount).sort((a,b) => b[1] - a[1]).slice(0,10);
+
+        function addChart(title, labels, data, colors) {
+            const canvasId = 'chart_' + Math.random().toString(36).substr(2, 8);
+            const box = document.createElement('div');
+            box.className = 'chart-box';
+            box.innerHTML = `<h4>${title}</h4><canvas id="${canvasId}"></canvas>`;
+            container.appendChild(box);
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { color: '#e3e6f0' } } } }
+            });
+        }
+
+        const classColors = ['#e74c3c','#3498db','#2ecc71','#9b59b6','#f1c40f','#1abc9c','#e67e22','#95a5a6'];
+        addChart('Классы', Object.keys(classCount).filter(k => classCount[k]), Object.values(classCount).filter(v => v), classColors.slice(0,8));
+
+        const phaseColors = ['#aaaaaa','#3498db','#2ecc71','#f1c40f','#e67e22','#e74c3c'];
+        addChart('Фазы', Object.keys(phaseCount).filter(k => phaseCount[k]), Object.values(phaseCount).filter(v => v), phaseColors);
+
+        const riskColors = ['#2ecc71','#3498db','#f1c40f','#e67e22','#e74c3c','#8e44ad'];
+        addChart('Риски', Object.keys(riskCount).filter(k => riskCount[k]), Object.values(riskCount).filter(v => v), riskColors);
+
+        if (sortedClusters.length) {
+            const canvasId = 'chart_clusters';
+            const box = document.createElement('div');
+            box.className = 'chart-box';
+            box.style.minWidth = '400px';
+            box.innerHTML = `<h4>Топ-10 кластеров</h4><canvas id="${canvasId}"></canvas>`;
+            container.appendChild(box);
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: { labels: sortedClusters.map(c => c[0]), datasets: [{ label: 'Количество объектов', data: sortedClusters.map(c => c[1]), backgroundColor: '#7a9eff' }] },
+                options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, ticks: { color: '#e3e6f0' } }, x: { ticks: { color: '#e3e6f0', rotation: 45 } } }, plugins: { legend: { labels: { color: '#e3e6f0' } } } }
+            });
+        }
+    }
+let map = null; // глобальная переменная
+
+function buildMap() {
+    if (!map) {
+        map = L.map('mapContainer').setView([20, 0], 2); // начальный обзор
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CartoDB',
+            subdomains: 'abcd',
+            maxZoom: 19,
+            minZoom: 1
+        }).addTo(map);
+    } else {
+        // если карта уже создана, просто показываем её
+    }
+
+    // Очистить старые слои (кроме базового тайла)
+    map.eachLayer(layer => {
+        if (layer !== map._layers[Object.keys(map._layers).find(id => map._layers[id] instanceof L.TileLayer)]) {
+            map.removeLayer(layer);
+        }
+    });
+
+    // Группируем объекты по регионам
+    const regionObjects = {};
+    aionMaster.forEach(obj => {
+        if (obj.region) {
+            if (!regionObjects[obj.region]) regionObjects[obj.region] = [];
+            regionObjects[obj.region].push(obj);
+        }
+    });
+
+    // Добавляем маркеры
+    for (const [region, coords] of Object.entries(regionCoords)) {
+        const objects = regionObjects[region];
+        if (!objects || objects.length === 0) continue;
+        const popupContent = `
+            <div style="max-height: 300px; overflow-y: auto; color: #000;">
+                <strong>${region}</strong><br>
+                ${objects.map(obj => `<a href="#" data-id="${obj.id}" class="map-object-link">${obj.name}</a><br>`).join('')}
+            </div>
+        `;
+        const marker = L.marker(coords).addTo(map);
+        marker.bindPopup(popupContent);
+    }
+
+    // Обработка кликов по ссылкам в попапах
+    document.querySelectorAll('.map-object-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const id = link.getAttribute('data-id');
+            const obj = aionMaster.find(o => o.id === id);
+            if (obj) {
+                showModal(obj);
+                map.closePopup(); // закрыть попап после клика
+            }
+        });
+    });
+}
+function showMap() {
+    viewMapBtn.classList.add('active');
+    viewCardsBtn.classList.remove('active');
+    viewTimelineBtn.classList.remove('active');
+    viewGraphBtn.classList.remove('active');
+    viewStatsBtn.classList.remove('active');
+    cardsContainer.style.display = 'none';
+    timelineContainer.style.display = 'none';
+    graphContainer.style.display = 'none';
+    statsContainer.style.display = 'none';
+    mapContainer.style.display = 'block';
+    // Если карты ещё нет или данные могли измениться – перестроим
+    if (!map) {
+        buildMap();
+    } else {
+        buildMap(); // перестроит маркеры заново
+    }
+}
+    function showCards() {
+        viewCardsBtn.classList.add('active');
+        viewTimelineBtn.classList.remove('active');
+        viewGraphBtn.classList.remove('active');
+        viewStatsBtn.classList.remove('active');
+        cardsContainer.style.display = 'grid';
+        timelineContainer.style.display = 'none';
+        graphContainer.style.display = 'none';
+        statsContainer.style.display = 'none';
+		mapContainer.style.display = 'none';
+        filterData();
+    }
+
+    function showTimeline() {
+        viewTimelineBtn.classList.add('active');
+        viewCardsBtn.classList.remove('active');
+        viewGraphBtn.classList.remove('active');
+        viewStatsBtn.classList.remove('active');
+        cardsContainer.style.display = 'none';
+        timelineContainer.style.display = 'block';
+        graphContainer.style.display = 'none';
+        statsContainer.style.display = 'none';
+		mapContainer.style.display = 'none';
+        buildTimeline();
+    }
+
+    function showGraph() {
+        viewGraphBtn.classList.add('active');
+        viewCardsBtn.classList.remove('active');
+        viewTimelineBtn.classList.remove('active');
+        viewStatsBtn.classList.remove('active');
+        cardsContainer.style.display = 'none';
+        timelineContainer.style.display = 'none';
+        graphContainer.style.display = 'block';
+        statsContainer.style.display = 'none';
+		mapContainer.style.display = 'none';
+        buildGraph();
+    }
+
+    function showStats() {
+        viewStatsBtn.classList.add('active');
+        viewCardsBtn.classList.remove('active');
+        viewTimelineBtn.classList.remove('active');
+        viewGraphBtn.classList.remove('active');
+        cardsContainer.style.display = 'none';
+        timelineContainer.style.display = 'none';
+        graphContainer.style.display = 'none';
+        statsContainer.style.display = 'block';
+        mapContainer.style.display = 'none';
+    buildStats();
+}
+
+    function exportToCSV() {
+        if (!aionFiltered.length) {
+            alert('Нет данных для экспорта');
+            return;
+        }
+        const headers = ['ID', 'Название', 'Класс', 'Функция', 'Регион', 'Фаза', 'Риск', 'Кластер'];
+        const rows = aionFiltered.map(obj => [
+            obj.id, obj.name, obj.class, obj.function, obj.region, obj.phase, obj.risk_current, obj.cluster || ''
+        ]);
+        const csvContent = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', 'aion_export.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    fetch('aion_data.json')
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            if (!Array.isArray(data)) throw new Error('JSON не является массивом');
+            aionMaster = data;
+            aionFiltered = [...aionMaster];
+            renderCards(aionFiltered);
+            showCards();
+        })
+        .catch(err => {
+            console.error(err);
+            cardsContainer.innerHTML = `<div style="text-align:center; padding:2rem; color:#ff9e8f;">❌ Ошибка загрузки: ${err.message}<br>Убедитесь, что файл aion_data.json существует и находится в той же папке, и что страница открыта через веб-сервер (не file://).</div>`;
+            document.getElementById('stats').innerText = 'Ошибка загрузки';
+        });
+
+    document.getElementById('applyFilters').addEventListener('click', filterData);
+    document.getElementById('resetFilters').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('classFilter').value = '';
+        document.getElementById('functionFilter').value = '';
+        document.getElementById('regionFilter').value = '';
+        document.getElementById('phaseFilter').value = '';
+        document.getElementById('clusterFilter').value = '';
+        filterData();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+
+    viewCardsBtn.addEventListener('click', showCards);
+    viewTimelineBtn.addEventListener('click', showTimeline);
+    viewGraphBtn.addEventListener('click', showGraph);
+    viewStatsBtn.addEventListener('click', showStats);
+	viewMapBtn.addEventListener('click', showMap);
+
+    const modal = document.getElementById('detailModal');
+    document.getElementById('modalClose').addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+</script>
+</body>
+</html>
